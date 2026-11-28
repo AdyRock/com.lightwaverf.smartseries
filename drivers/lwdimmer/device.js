@@ -151,7 +151,7 @@ module.exports = class lwdimmer extends Homey.Device
         return true;
     }
 
-    async getDeviceValues()
+    async getDeviceValues(valueList)
     {
         this.homey.app.updateLog(`${this.getName()}: Getting Values`, true);
         try
@@ -159,7 +159,7 @@ module.exports = class lwdimmer extends Homey.Device
             const devData = this.getData();
 
             // Get the current switch Value from the device using the unique feature ID stored during pairing
-            const onoff = await this.homey.app.getBridge().getFeatureValue(devData['switch']);
+            const onoff = await this.homey.app.getBridge().getFeatureValue(devData['switch'], valueList);
             switch (onoff)
             {
                 case 0:
@@ -177,10 +177,10 @@ module.exports = class lwdimmer extends Homey.Device
             }
 
             // Only get the dim value if the switch is on or is currently unknown
-            if ((onoff === 1) || (this.getCapabilityValue('dimLevel') === null))
+            if ((onoff === 1) || (this.getCapabilityValue('dim') === null))
             {
                 // Get the current dim Value from the device using the unique feature ID stored during pairing
-                const dimLevel = await this.homey.app.getBridge().getFeatureValue(devData.dimLevel);
+                const dimLevel = await this.homey.app.getBridge().getFeatureValue(devData.dimLevel, valueList);
                 if (dimLevel >= 0)
                 {
                     this.setCapabilityValue('dim', dimLevel / 100).catch(this.error);
@@ -197,7 +197,7 @@ module.exports = class lwdimmer extends Homey.Device
         return true;
     }
 
-    async getEnergyValues()
+    async getEnergyValues(valueList)
     {
         try
         {
@@ -206,7 +206,7 @@ module.exports = class lwdimmer extends Homey.Device
             // If the device supports energy then fetch the current value
             if (typeof devData.energy === 'string')
             {
-                const energy = await this.homey.app.getBridge().getFeatureValue(devData.energy);
+                const energy = await this.homey.app.getBridge().getFeatureValue(devData.energy, valueList);
                 if (energy >= 0)
                 {
                     this.setCapabilityValue('meter_power', energy / 1000).catch(this.error);
@@ -216,7 +216,7 @@ module.exports = class lwdimmer extends Homey.Device
             // If the device supports power then fetch the current value
             if (typeof devData.power === 'string')
             {
-                const power = await this.homey.app.getBridge().getFeatureValue(devData.power);
+                const power = await this.homey.app.getBridge().getFeatureValue(devData.power, valueList);
                 if (power >= 0)
                 {
                     this.setCapabilityValue('measure_power', power).catch(this.error);

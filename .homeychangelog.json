@@ -82,5 +82,8 @@
   },
   "3.1.19": {
 	"en": "Fixed startup crash when diagnostics log settings were null by hardening log initialization and null handling in updateLog/sendLog."
+  },
+  "3.1.20": {
+	"en": "Improved recovery from failed webhook registrations with temporary polling and fewer repeated requests. Fixed dimmer polling and removed the support bundle section."
   }
 }
