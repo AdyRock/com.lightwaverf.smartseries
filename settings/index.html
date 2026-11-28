@@ -117,15 +117,6 @@
             </div>
         </fieldset>
         <fieldset>
-            <p>Lightwave Support Bundle</p>
-            <div class="field row">
-                <label for="supportBundleLimit">Entries</label>
-                <input id="supportBundleLimit" type="number" min="1" max="200" value="50" />
-                <button id="getSupportBundle">Get Support Bundle</button>
-            </div>
-            <p>This creates a filtered bundle of split errors, connection failures and fallback events for Lightwave support.</p>
-        </fieldset>
-        <fieldset>
             <p><button id="clearLog">Clear Log</button> <button id="sendDiagLog" title="Send Log" aria-label="Send Log"><span data-i18n="settings.sendLog">Send Log</span></button></p>
             <div class="field row">
                 <label for="diagLog">Diagnostics Log</label>
@@ -150,8 +141,6 @@
         var saveElement = document.getElementById( 'save' );
         var clearLogElement = document.getElementById( 'clearLog' );
         var sendDiagLogElement = document.getElementById('sendDiagLog');
-        var getSupportBundleElement = document.getElementById('getSupportBundle');
-        var supportBundleLimitElement = document.getElementById('supportBundleLimit');
 
         // a method named 'onHomeyReady' must be present in your code
         function onHomeyReady( Homey )
@@ -270,41 +259,6 @@
                             }
                         });
                     }
-                });
-            });
-
-            getSupportBundleElement.addEventListener('click', function(e)
-            {
-                var limit = Number(supportBundleLimitElement.value);
-                if (!limit || Number.isNaN(limit) || (limit < 1))
-                {
-                    limit = 50;
-                }
-                if (limit > 200)
-                {
-                    limit = 200;
-                }
-
-                waitCursor(true);
-                var requestPath = '/?cmd=supportBundle&limit=' + encodeURIComponent(limit);
-                Homey.api('GET', requestPath, null, function(err, result)
-                {
-                    waitCursor(false);
-                    if (err)
-                    {
-                        return Homey.alert(err);
-                    }
-
-                    var supportBundle = result;
-                    if (typeof supportBundle !== 'string')
-                    {
-                        supportBundle = JSON.stringify(supportBundle, null, 2);
-                    }
-
-                    diagLogElement.value = supportBundle;
-                    diagLogElement.focus();
-                    diagLogElement.select();
-                    return Homey.alert('Support bundle generated and copied to the log box.');
                 });
             });
 
